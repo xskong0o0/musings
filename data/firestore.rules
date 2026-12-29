@@ -1,7 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function own(uid) { return request.auth != null && request.auth.uid == uid; }
+    // Template only: replace YOUR_UID privately in Firebase Console.
+    // Never commit a copy containing your real UID into the public repository.
+    function own(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.uid == "YOUR_UID";
+    }
     function validCount(x) { return x is int && x >= 0 && x <= 1000000000; }
     function validNote(n, id) {
       return n.keys().hasOnly(['id','date','seq','body','createdAt','updatedAt','revision','revisitCount','applyCount','lastRevisitedAt','lastAppliedAt'])

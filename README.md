@@ -19,30 +19,23 @@ Capture · Revisit · Apply
 - Edit / Delete：保留原始编号；删除须确认。
 - Export Markdown / Settings → Export JSON：备份；JSON 可导入。导入以内部 ID 去重、跳过已有条目，保留原始日期、文本和计数；新增条目的序号会按目标笔记本当天的编号重新分配，不保证与源编号相同。
 
-## GitHub Pages + Firebase 三端同步
+## 已连接 Firebase：上线步骤
 
-这是完整前端及同步代码，但需要你拥有的 Firebase 项目才能实际开启云端同步。建议给 Musings 单独创建 Firebase 项目，避免改动 X Lexicon 的现有安全规则；也可重用项目并合并规则（不要覆盖其他应用的规则）。
+此版本已填入 Musings 的 Web 客户端配置，项目为 `musings-e5db9`。不需要 npm 或 Firebase Hosting。
 
-1. 在 Firebase Console (https://console.firebase.google.com/) 新建项目，例如 Musings。
-2. Project settings → General → Your apps → Web app（</>），注册 Web 应用。复制 SDK configuration 对象（不要使用 Admin SDK 或服务账号密钥）。
-3. 将 data/config.js 中的 null 替换为完整的 Firebase Web 配置对象，例如：
-   ```js
-   window.MUSINGS_FIREBASE_CONFIG = {
-     apiKey: "YOUR_WEB_API_KEY",
-     authDomain: "YOUR_PROJECT.firebaseapp.com",
-     projectId: "YOUR_PROJECT_ID",
-     storageBucket: "YOUR_PROJECT.firebasestorage.app",
-     messagingSenderId: "YOUR_SENDER_ID",
-     appId: "YOUR_APP_ID"
-   };
-   ```
-   必须使用你自己项目的真实配置。Web 配置本来可以出现在客户端；请勿把任何 Admin/service-account 密钥、密码写入仓库。
-4. Build → Authentication → Get started → Sign-in method → Email/Password → Enable。
-5. Build → Firestore Database → Create database。在 Rules 中发布本项目 data/firestore.rules 的全文（仅限新建、专用项目）。规则将数据隔离在用户 UID 下；不要使用开放测试规则。
-6. GitHub 新建 public repo `musings`，将 ZIP 解压后的所有目录与文件（保留层级）上传到仓库根目录，确保 index.html 位于根目录。Settings → Pages → Deploy from a branch → main / (root)，保存。
-7. 如果需要，在 Firebase Authentication → Settings → Authorized domains 中加入 `xskong0o0.github.io`（或你的实际 GitHub Pages 域）。
-8. 打开 `https://xskong0o0.github.io/musings/`（这是建议的部署地址；还没有发布），Settings → Create account。然后在手机、平板、电脑使用相同邮箱密码 Sign in。
-9. 检查三端：A 添加，B/C 无需刷新观察同步；B 编辑；C 手动点击 Revisit 和 Apply；A 检查计数。并行新增同日笔记，确认不重复。再关闭网络测试草稿，恢复网络后主动 Save。
+1. 确认在 Firebase Authentication 中已启用 Email/Password，且已通过 Firebase Console 创建你的私人账户。
+2. 确认 Firestore 的 `(default)` 数据库已建好，并发布只允许你的真实 UID 读写的规则。项目内的 `data/firestore.rules` 是完整校验的**模板**，真实 UID 只能在 Firebase Console 中填写，绝不能随公开仓库上传；如果已经发布了私有简化规则，不需要重复发布。
+3. Firebase Authentication → Settings → Authorized domains（授权域名），添加 `xskong0o0.github.io`（如已经存在无需重复）。
+4. GitHub 新建 public repo `musings`，将 ZIP 解压后的目录和文件上传到仓库根目录，保留文件层级，确保 index.html 位于根目录。
+5. GitHub 仓库 → Settings → Pages → Deploy from a branch → main / (root)，保存。
+6. 打开 `https://xskong0o0.github.io/musings/`（发布后可访问）。输入已在 Firebase Console 创建的邮箱和密码登录。不提供公众注册入口；后端真正的访问限制来自 Firestore 私人规则。
+7. 在手机、平板、电脑使用相同账户登录。先写一条测试笔记，观察其它端同步；再测试编辑、Revisit、Apply、退出及无登录访问。
+
+### 隐私
+- 正式页面在获得 Firebase 的服务器授权前仅显示登录界面，不加载或显示本地旧笔记及云端缓存内容。
+- 前端 Web 配置是客户端公开配置，绝不包含真实 UID、密码或管理员服务账号密钥。
+- 只有 Firestore 规则许可的账号可以访问远端数据。未进行端到端加密；浏览器中的草稿仍为本地数据。备份、旧预览文件和包含真实 UID 的规则文件都不得上传 GitHub。
+- 本版尚未使用你的真实账户登录验证，因此第一次部署后必须测试允许与拒绝访问。
 
 ### 安装
 - iOS/iPadOS：Safari 打开站点，分享 → 添加到主屏幕。
@@ -51,12 +44,12 @@ Capture · Revisit · Apply
 - Windows：Chrome/Edge 安装站点。
 
 ### 数据与离线说明
-- 正式云同步只发生在登录之后；本地笔记不会隐式上传。若已经在本地记录，先 Settings → Export JSON，再登录云账户，最后 Import JSON。
+- 正式云同步只发生在登录之后；本地笔记不会隐式上传。若已经在旧本地版本记录，先在旧版 Settings → Export JSON，再登录此版云账户，最后 Import JSON。
 - 登录后监听 Firestore 实时变更，增量计数与日编号都使用事务，避免并行覆盖。
-- 云端保存、计数及删除需要网络。网络中断时可以在已打开页面写草稿，草稿仅保存在当前浏览器；恢复后手动保存。冷启动离线时云 SDK 可能不可用，不能依赖该模式作为云笔记离线阅读。普通本地模式可离线读写。
+- 云端保存、计数及删除需要网络。网络中断时可以在已打开页面写草稿，草稿仅保存在当前浏览器；恢复后手动保存。冷启动需要联网授权，不能依赖该模式作为云笔记离线阅读。将配置设为 null 的本地模式可离线读写。
 - 同一账户跨端编辑同一笔记时检测正文版本冲突；保留当前输入的草稿，重新打开后可选择将旧草稿文本取回并手动合并。
 - 草稿与本地模式数据保存在浏览器，不是端到端加密；共享设备请注意、导出备份。云笔记只在登录状态下访问，云端数据权限由安全规则限制。清除浏览器数据会删除本地数据。
-- Firebase 运行受项目用量及账户方案约束。这里未代你创建项目，也未验证真实云端账户与三设备联机。
+- Firebase 运行受项目用量及账户方案约束。真实云端账户与三设备联机尚待部署后验证。
 
 ## 项目结构
 
@@ -80,12 +73,12 @@ Musings/
 └── README.md
 ```
 
-无需 npm、打包工具或前端框架。运行 `node tests/core.test.cjs` 与 `node tests/local.test.cjs` 测试。
+无需 npm、打包工具或前端框架。运行 `node tests/core.test.cjs`、`node tests/local.test.cjs` 和 `node tests/auth-gate.test.cjs` 测试。
 
 ### 从平铺版升级
 
 - 保持同一个站点地址、同一个 Firebase 项目，存储键和云端数据路径均未变，已有数据无需迁移。升级前建议导出 JSON 备份。
-- 将旧 config.js 中的配置对象复制到新的 data/config.js，再用此次 ZIP 结构替换旧前端文件，避免继续引用老路径。
+- 本版已配置项目，无需复制老的配置；直接用此次 ZIP 结构替换旧前端文件，避免继续引用老路径。
 - 不要将独立的私人预览 HTML 或 JSON 备份上传到公共仓库。正式项目不包含你的示例笔记。
 - 保持 manifest.webmanifest 和 sw.js 在仓库根目录；缓存版本已经升级。
 

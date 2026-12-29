@@ -1,6 +1,6 @@
 // Only loaded when a Firebase configuration is supplied.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import { getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import { getFirestore,collection,doc,onSnapshot,runTransaction } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
 const C=window.MusingsCore;
 export function connect(config,onUser,onError){
@@ -10,7 +10,6 @@ export function connect(config,onUser,onError){
  return {
   watch(uid,callback,error){if(stop)stop();stop=onSnapshot(collection(db,'musings',uid,'notes'),{includeMetadataChanges:true},snap=>callback(snap.docs.map(d=>({...d.data(),id:d.id})).filter(C.validNote),snap.metadata.fromCache),error)},
   login:(email,password)=>signInWithEmailAndPassword(auth,email,password),
-  register:(email,password)=>createUserWithEmailAndPassword(auth,email,password),
   logout:()=>signOut(auth),
   async create(uid,input){
    const {note,day}=refs(uid,input.id,input.date);

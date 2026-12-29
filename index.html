@@ -12,10 +12,28 @@
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="#" id="home">Musings<span>.</span></a>
-    <div class="top-actions"><span id="sync-status" class="status" role="status">Local notebook</span><button class="plain" id="settings-btn" aria-label="Settings" title="Settings">Settings</button></div>
+    <div class="top-actions"><span id="sync-status" class="status" role="status">Connecting…</span><button hidden class="plain" id="settings-btn" aria-label="Settings" title="Settings">Settings</button></div>
   </div>
 </header>
-<main>
+<main id="login-view" class="login-view">
+  <section class="login-panel" aria-label="Private notebook sign in">
+    <h1>Private notebook</h1>
+    <p id="login-status" class="status" role="status">Connecting securely…</p>
+    <form id="auth-box" hidden>
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button id="sign-in" type="submit" class="primary">Sign in</button>
+    </form>
+    <p id="auth-error" class="error" role="alert" hidden></p>
+    <div class="settings-actions">
+      <button id="login-sign-out" class="plain" hidden>Sign out</button>
+      <button id="sync-retry" class="plain" hidden>Retry connection</button>
+    </div>
+  </section>
+</main>
+<main id="notebook-main" hidden>
   <div class="intro">
     <div class="subline">A notebook for thoughts worth keeping.</div>
     <div class="totals" aria-label="Notebook totals"><span><strong id="total-notes">0</strong> musings</span><span><strong id="total-revisit">0</strong> revisits</span><span><strong id="total-apply">0</strong> applications</span></div>
@@ -47,7 +65,7 @@
 </dialog>
 <dialog id="settings">
   <div class="modal-head"><h2>Settings</h2><button class="plain" id="close-settings">Close</button></div>
-  <section class="setting"><h3>Sync</h3><div id="account-status">Local storage is active.</div><div id="auth-box" hidden><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"><div class="settings-actions"><button id="sign-in" class="primary">Sign in</button><button id="register" class="plain">Create account</button></div></div><div class="settings-actions"><button id="sign-out" class="plain" hidden>Sign out</button><button id="sync-retry" class="plain" hidden>Retry connection</button></div><p id="auth-error" class="error" role="alert" hidden></p></section>
+  <section class="setting"><h3>Sync</h3><div id="account-status">Local storage is active.</div><div class="settings-actions"><button id="sign-out" class="plain" hidden>Sign out</button></div><p id="settings-error" class="error" role="alert" hidden></p></section>
   <section class="setting"><h3>Backup</h3><p>Keep an independent copy of your notebook. Imports retain dates and counts; numbering is assigned safely for new entries.</p><div class="settings-actions"><button id="export-json" class="plain">Export JSON</button><button id="import-json-btn" class="plain">Import JSON</button><input id="import-json" type="file" accept=".json,application/json" hidden></div></section>
   <section class="setting"><h3>Numbering</h3><p>YYMMDD · 0001–9999, restarting each day. Edits and deletions never renumber existing musings.</p></section>
   <section class="setting"><h3>Install</h3><p>On iPhone or iPad, use Safari → Share → Add to Home Screen. On desktop, look for the browser's Install app option. Sign in with the same account on every device.</p></section>
