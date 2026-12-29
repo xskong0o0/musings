@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fcfbf8"><meta name="description" content="A quiet notebook for thoughts worth revisiting and applying.">
+<title>Musings</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./styles/style.css">
+<script defer src="./data/config.js"></script><script defer src="./scripts/core.js"></script><script defer src="./data/local.js"></script><script defer src="./scripts/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#" id="home">Musings<span>.</span></a>
+    <div class="top-actions"><span id="sync-status" class="status" role="status">Local notebook</span><button class="plain" id="settings-btn" aria-label="Settings" title="Settings">Settings</button></div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div class="subline">A notebook for thoughts worth keeping.</div>
+    <div class="totals" aria-label="Notebook totals"><span><strong id="total-notes">0</strong> musings</span><span><strong id="total-revisit">0</strong> revisits</span><span><strong id="total-apply">0</strong> applications</span></div>
+  </div>
+  <nav class="tabs" aria-label="Notebook views">
+    <div class="tablinks"><button id="notes-tab" class="tab active" aria-pressed="true">Notebook</button><button id="review-tab" class="tab" aria-pressed="false">Revisit</button></div>
+    <button class="primary" id="new-btn"><span aria-hidden="true">+</span> New musing</button>
+  </nav>
+  <div id="message" class="message" role="status" hidden></div>
+  <section id="notes-view" aria-label="Notebook">
+    <div class="searchbar"><label class="sr-only" for="search">Search musings</label><input id="search" type="search" placeholder="Search thoughts, dates, numbers…" autocomplete="off"><select id="sort" aria-label="Sort notes"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="least">Least revisited</option><option value="applied">Most applied</option></select></div>
+    <div id="notes" class="notes"></div>
+  </section>
+  <section id="review-view" aria-label="Revisit" hidden>
+    <div class="review-toolbar"><button class="plain" id="back-btn">← Notebook</button><button class="plain" id="next-btn">Another musing →</button></div>
+    <div id="review-content"></div>
+  </section>
+  <footer><span>Capture · Revisit · Apply</span><button class="text-btn" id="export-md">Export Markdown</button></footer>
+</main>
+<dialog id="editor">
+  <form id="editor-form">
+    <div class="modal-head"><h2 id="editor-heading">New musing</h2><button class="plain" type="button" id="close-editor" aria-label="Close editor">Close</button></div>
+    <div class="meta editor-meta" id="editor-meta"></div>
+    <label class="sr-only" for="body">Your musing</label>
+    <textarea id="body" placeholder="What is worth remembering?" maxlength="50000" required></textarea>
+    <div class="editor-footer"><span id="draft-status" class="status">Draft saved on this device</span><button type="submit" class="primary" id="save-btn">Save</button></div>
+    <p id="editor-error" class="error" role="alert" hidden></p>
+  </form>
+</dialog>
+<dialog id="settings">
+  <div class="modal-head"><h2>Settings</h2><button class="plain" id="close-settings">Close</button></div>
+  <section class="setting"><h3>Sync</h3><div id="account-status">Local storage is active.</div><div id="auth-box" hidden><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"><div class="settings-actions"><button id="sign-in" class="primary">Sign in</button><button id="register" class="plain">Create account</button></div></div><div class="settings-actions"><button id="sign-out" class="plain" hidden>Sign out</button><button id="sync-retry" class="plain" hidden>Retry connection</button></div><p id="auth-error" class="error" role="alert" hidden></p></section>
+  <section class="setting"><h3>Backup</h3><p>Keep an independent copy of your notebook. Imports retain dates and counts; numbering is assigned safely for new entries.</p><div class="settings-actions"><button id="export-json" class="plain">Export JSON</button><button id="import-json-btn" class="plain">Import JSON</button><input id="import-json" type="file" accept=".json,application/json" hidden></div></section>
+  <section class="setting"><h3>Numbering</h3><p>YYMMDD · 0001–9999, restarting each day. Edits and deletions never renumber existing musings.</p></section>
+  <section class="setting"><h3>Install</h3><p>On iPhone or iPad, use Safari → Share → Add to Home Screen. On desktop, look for the browser's Install app option. Sign in with the same account on every device.</p></section>
+</dialog>
+</body></html>
