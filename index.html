@@ -6,44 +6,44 @@
 <title>Musings</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./styles/style.css">
-<script defer src="./data/config.js"></script><script defer src="./scripts/core.js"></script><script defer src="./data/local.js"></script><script defer src="./scripts/playback.js"></script><script defer src="./scripts/app.js"></script>
+<script defer src="./data/config.js"></script><script defer src="./scripts/core.js"></script><script defer src="./data/local.js"></script><script defer src="./scripts/playback.js"></script><script defer src="./scripts/i18n.js"></script><script defer src="./scripts/app.js"></script>
 </head>
 <body>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="#" id="home">Musings<span>.</span></a>
-    <div class="top-actions"><span id="sync-status" class="status" role="status">Connecting…</span><button hidden class="plain" id="settings-btn" aria-label="Settings" title="Settings">Settings</button></div>
+    <a class="brand" href="#" id="home" data-cn="随想录">Musings<span>.</span></a>
+    <div class="top-actions"><span id="sync-status" class="status" role="status">Connecting…</span><button hidden class="plain" id="settings-btn" aria-label="Settings" title="Settings" data-cn="设置">Settings</button><button type="button" class="cn-toggle" id="cn-toggle" aria-pressed="false" aria-label="Show Chinese assistance" title="Toggle Chinese assistance">CN</button></div>
   </div>
 </header>
 <main id="login-view" class="login-view">
   <section class="login-panel" aria-label="Private notebook sign in">
-    <h1>Private notebook</h1>
+    <h1 data-cn="私人笔记本">Private notebook</h1>
     <p id="login-status" class="status" role="status">Connecting securely…</p>
     <form id="auth-box" hidden>
-      <label for="email">Email</label>
+      <label for="email" data-cn="邮箱">Email</label>
       <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required>
-      <label for="password">Password</label>
+      <label for="password" data-cn="密码">Password</label>
       <input id="password" type="password" autocomplete="current-password" required>
-      <button id="sign-in" type="submit" class="primary">Sign in</button>
+      <button id="sign-in" type="submit" class="primary" data-cn="登录">Sign in</button>
     </form>
     <p id="auth-error" class="error" role="alert" hidden></p>
     <div class="settings-actions">
-      <button id="login-sign-out" class="plain" hidden>Sign out</button>
-      <button id="sync-retry" class="plain" hidden>Retry connection</button>
+      <button id="login-sign-out" class="plain" hidden data-cn="退出登录">Sign out</button>
+      <button id="sync-retry" class="plain" hidden data-cn="重新连接">Retry connection</button>
     </div>
   </section>
 </main>
 <main id="notebook-main" hidden>
   <div class="intro">
-    <div class="totals" aria-label="Notebook totals"><span><strong id="total-notes">0</strong> musings</span><span><strong id="total-revisit">0</strong> revisits</span><span><strong id="total-apply">0</strong> applications</span></div>
+    <div class="totals" aria-label="Notebook totals"><span data-cn="笔记"><strong id="total-notes">0</strong> musings</span><span data-cn="回看"><strong id="total-revisit">0</strong> revisits</span><span data-cn="运用"><strong id="total-apply">0</strong> applications</span></div>
   </div>
   <nav class="tabs" aria-label="Notebook views">
-    <div class="tablinks"><button id="notes-tab" class="tab active" aria-current="page">Notebook</button><button id="review-tab" class="tab" title="Revisit a musing">Revisit</button><button id="play-btn" class="tab" title="Play musings">Play</button></div>
-    <button class="primary" id="new-btn"><span aria-hidden="true">+</span> New musing</button>
+    <div class="tablinks"><button id="notes-tab" class="tab active" aria-current="page" data-cn="笔记">Notebook</button><button id="review-tab" class="tab" title="Revisit a musing" data-cn="回看">Revisit</button><button id="play-btn" class="tab" title="Play musings" data-cn="播放">Play</button></div>
+    <button class="primary" id="new-btn" data-cn="新建"><span aria-hidden="true">+</span> New musing</button>
   </nav>
   <div id="message" class="message" role="status" hidden></div>
   <section id="notes-view" aria-label="Notebook">
-    <div class="searchbar"><label class="sr-only" for="search">Search musings</label><input id="search" type="search" placeholder="Search musings…" autocomplete="off"><select id="sort" aria-label="Sort notes"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="least">Least revisited</option><option value="applied">Most applied</option></select></div>
+    <div class="searchbar"><label class="sr-only" for="search">Search musings</label><input id="search" type="search" placeholder="Search musings…" data-en-placeholder="Search musings…" data-cn-placeholder="搜索笔记" autocomplete="off"><select id="sort" aria-label="Sort notes"><option value="recent" data-en="Newest first" data-cn="最新优先">Newest first</option><option value="oldest" data-en="Oldest first" data-cn="最早优先">Oldest first</option><option value="least" data-en="Least revisited" data-cn="回看最少">Least revisited</option><option value="applied" data-en="Most applied" data-cn="运用最多">Most applied</option></select></div>
     <div id="notes" class="notes"></div>
   </section>
   
@@ -55,8 +55,8 @@
       <div id="detail-menu-wrap" class="menu-wrap">
         <button id="detail-menu-btn" class="icon-btn more-btn" aria-label="More actions" aria-expanded="false" aria-controls="detail-menu">···</button>
         <div id="detail-menu" class="action-menu" hidden>
-          <button id="detail-edit" type="button">Edit</button>
-          <button id="detail-delete" class="danger" type="button">Delete</button>
+          <button id="detail-edit" type="button" data-cn="编辑">Edit</button>
+          <button id="detail-delete" class="danger" type="button" data-cn="删除">Delete</button>
         </div>
       </div>
       <button id="detail-close" class="icon-btn close-btn" aria-label="Close musing">×</button>
@@ -64,17 +64,17 @@
   </header>
   <div id="detail-body" class="detail-body"></div>
   <div id="detail-confirm" class="delete-confirm" hidden>
-    <span>Delete this musing? This cannot be undone.</span>
-    <div><button id="detail-cancel-delete" class="plain" type="button">Cancel</button><button id="detail-confirm-delete" class="danger-btn" type="button">Delete</button></div>
+    <span data-cn="删除这条笔记？此操作无法撤销。">Delete this musing? This cannot be undone.</span>
+    <div><button id="detail-cancel-delete" class="plain" type="button" data-cn="取消">Cancel</button><button id="detail-confirm-delete" class="danger-btn" type="button" data-cn="删除">Delete</button></div>
   </div>
   <footer class="detail-footer">
     <div class="detail-counters">
-      <button id="detail-revisit" class="counter-btn" type="button" aria-label="Record a revisit"><span>Revisit</span><strong id="detail-revisit-count">0</strong></button>
-      <button id="detail-apply" class="counter-btn" type="button" aria-label="Record an application"><span>Apply</span><strong id="detail-apply-count">0</strong></button>
+      <button id="detail-revisit" class="counter-btn" type="button" aria-label="Record a revisit"><span data-cn="回看">Revisit</span><strong id="detail-revisit-count">0</strong></button>
+      <button id="detail-apply" class="counter-btn" type="button" aria-label="Record an application"><span data-cn="运用">Apply</span><strong id="detail-apply-count">0</strong></button>
     </div>
     <div class="detail-secondary">
-      <button id="detail-copy" class="plain" type="button">Copy</button>
-      <button id="detail-next" class="plain" type="button" hidden>Next →</button>
+      <button id="detail-copy" class="plain" type="button" data-cn="复制">Copy</button>
+      <button id="detail-next" class="plain" type="button" hidden data-cn="下一条">Next →</button>
     </div>
     <p id="detail-message" class="detail-message" role="status" hidden></p>
   </footer>
@@ -86,21 +86,21 @@
       <div id="player-menu-wrap" class="menu-wrap">
         <button id="player-menu-btn" class="icon-btn more-btn" aria-label="Playback options" aria-expanded="false" aria-controls="player-menu">···</button>
         <div id="player-menu" class="action-menu player-menu" hidden>
-          <button id="player-toggle" type="button">Pause</button>
-          <button id="player-next" type="button">Next musing</button>
-          <button id="player-sound" type="button">Sound: off</button>
-          <button id="player-revisit" type="button">Mark revisited</button>
-          <button id="player-apply" type="button">Mark applied</button>
-          <button id="player-settings-toggle" type="button" aria-expanded="false">Playback settings</button>
+          <button id="player-toggle" type="button" data-cn="暂停">Pause</button>
+          <button id="player-next" type="button" data-cn="下一条">Next musing</button>
+          <button id="player-sound" type="button" data-cn="声音：关">Sound: off</button>
+          <button id="player-revisit" type="button" data-cn="记录回看">Mark revisited</button>
+          <button id="player-apply" type="button" data-cn="记录运用">Mark applied</button>
+          <button id="player-settings-toggle" type="button" aria-expanded="false" data-cn="播放设置">Playback settings</button>
           <div id="player-settings" class="player-settings" hidden>
-            <label for="player-order">Order</label>
-            <select id="player-order"><option value="random">Random</option><option value="recent">Newest first</option><option value="oldest">Oldest first</option></select>
-            <label for="player-interval">Seconds per card</label>
+            <label for="player-order" data-cn="顺序">Order</label>
+            <select id="player-order"><option value="random" data-en="Random" data-cn="随机">Random</option><option value="recent" data-en="Newest first" data-cn="最新优先">Newest first</option><option value="oldest" data-en="Oldest first" data-cn="最早优先">Oldest first</option></select>
+            <label for="player-interval" data-cn="每条停留秒数">Seconds per card</label>
             <select id="player-interval"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="60">60</option></select>
-            <label for="player-rate">Voice speed</label>
+            <label for="player-rate" data-cn="语速">Voice speed</label>
             <select id="player-rate"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
-            <label for="player-language">Voice language</label>
-            <select id="player-language"><option value="auto">Auto</option><option value="en">English</option><option value="zh">中文</option></select>
+            <label for="player-language" data-cn="朗读语言">Voice language</label>
+            <select id="player-language"><option value="auto" data-en="Auto" data-cn="自动">Auto</option><option value="en" data-en="English" data-cn="英语">English</option><option value="zh" data-en="Chinese" data-cn="中文">Chinese</option></select>
           </div>
         </div>
       </div>
@@ -112,19 +112,19 @@
 </dialog>
 <dialog id="editor" aria-labelledby="editor-heading">
   <form id="editor-form">
-    <div class="modal-head"><h2 id="editor-heading">New musing</h2><button class="icon-btn close-btn" type="button" id="close-editor" aria-label="Close editor">×</button></div>
+    <div class="modal-head"><h2 id="editor-heading" data-cn="新建笔记">New musing</h2><button class="icon-btn close-btn" type="button" id="close-editor" aria-label="Close editor">×</button></div>
     <div class="meta editor-meta" id="editor-meta"></div>
     <label class="sr-only" for="body">Your musing</label>
-    <textarea id="body" placeholder="What is worth remembering?" maxlength="50000" required></textarea>
-    <div class="editor-footer"><span id="draft-status" class="status">Draft saved on this device</span><button type="submit" class="primary" id="save-btn">Save</button></div>
+    <textarea id="body" placeholder="What is worth remembering?" data-en-placeholder="What is worth remembering?" data-cn-placeholder="什么值得记住？" maxlength="50000" required></textarea>
+    <div class="editor-footer"><span id="draft-status" class="status">Draft saved on this device</span><button type="submit" class="primary" id="save-btn" data-cn="保存">Save</button></div>
     <p id="editor-error" class="error" role="alert" hidden></p>
   </form>
 </dialog>
 <dialog id="settings">
-  <div class="modal-head"><h2>Settings</h2><button class="icon-btn close-btn" id="close-settings" aria-label="Close settings">×</button></div>
-  <section class="setting"><h3>Sync</h3><div id="account-status">Local storage is active.</div><div class="settings-actions"><button id="sign-out" class="plain" hidden>Sign out</button></div><p id="settings-error" class="error" role="alert" hidden></p></section>
-  <section class="setting"><h3>Backup</h3><p>Keep an independent copy of your notebook. Imports retain dates and counts; numbering is assigned safely for new entries.</p><div class="settings-actions"><button id="export-json" class="plain">Export JSON</button><button id="export-md" class="plain">Export Markdown</button><button id="import-json-btn" class="plain">Import JSON</button><input id="import-json" type="file" accept=".json,application/json" hidden></div></section>
-  <section class="setting"><h3>Numbering</h3><p>YYMMDD · 0001–9999, restarting each day. Edits and deletions never renumber existing musings.</p></section>
-  <section class="setting"><h3>Install</h3><p>On iPhone or iPad, use Safari → Share → Add to Home Screen. On desktop, look for the browser's Install app option. Sign in with the same account on every device.</p></section>
+  <div class="modal-head"><h2 data-cn="设置">Settings</h2><button class="icon-btn close-btn" id="close-settings" aria-label="Close settings">×</button></div>
+  <section class="setting"><h3 data-cn="同步">Sync</h3><div id="account-status">Local storage is active.</div><div class="settings-actions"><button id="sign-out" class="plain" hidden data-cn="退出登录">Sign out</button></div><p id="settings-error" class="error" role="alert" hidden></p></section>
+  <section class="setting"><h3 data-cn="备份">Backup</h3><p data-cn="保留独立备份。导入保留日期与计数，新笔记会安全分配编号。">Keep an independent copy of your notebook. Imports retain dates and counts; numbering is assigned safely for new entries.</p><div class="settings-actions"><button id="export-json" class="plain" data-cn="导出 JSON">Export JSON</button><button id="export-md" class="plain" data-cn="导出 Markdown">Export Markdown</button><button id="import-json-btn" class="plain" data-cn="导入 JSON">Import JSON</button><input id="import-json" type="file" accept=".json,application/json" hidden></div></section>
+  <section class="setting"><h3 data-cn="编号规则">Numbering</h3><p data-cn="日期 YYMMDD，每日编号 0001–9999。编辑、删除不改变原编号。">YYMMDD · 0001–9999, restarting each day. Edits and deletions never renumber existing musings.</p></section>
+  <section class="setting"><h3 data-cn="安装">Install</h3><p data-cn="iPhone/iPad：Safari → 分享 → 添加到主屏幕。电脑：选择浏览器的安装应用选项。各设备使用同一账户。">On iPhone or iPad, use Safari → Share → Add to Home Screen. On desktop, look for the browser's Install app option. Sign in with the same account on every device.</p></section>
 </dialog>
 </body></html>

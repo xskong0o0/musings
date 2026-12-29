@@ -45,7 +45,7 @@ const $ = id => document.getElementById(id);
   run('data/config.js');
   run('scripts/core.js');
   run('data/local.js');
-  run('scripts/playback.js');
+  run('scripts/playback.js');run('scripts/i18n.js');
   const localNote = sandbox.MusingsCore.newNote({id:'local',date:'2026-12-29',seq:1,body:'local private test',now:'now'});
   storage.set('musings.v1.notebook',JSON.stringify({notes:[localNote],days:{'2026-12-29':1}}));
   run('scripts/app.js',read('scripts/app.js').replace("await import('../data/firebase.js')","await Promise.resolve(window.__fakeFirebase)"));

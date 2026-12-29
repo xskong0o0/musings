@@ -12,6 +12,8 @@ A private notebook for thoughts worth keeping—and using.
 - Manual Revisit and Apply counters. Browsing and autoplay do not count.
 - Full-screen playback with shuffle, on-device speech, and adjustable timing.
 - Real-time sync across devices using Firebase.
+- English-first UI with optional Chinese assistance (CN).
+- Self-hosted Lora and Yanone Kaffeesatz fonts.
 - JSON backup and import, plus Markdown export.
 
 New notes retain their creation time and time zone. Existing IDs never change.
@@ -48,9 +50,9 @@ Speech uses available on-device voices only. Background and lock-screen playback
 ```text
 index.html        Entry point
 styles/           UI styles
-scripts/          App logic, core rules, playback
+scripts/          App logic, core rules, playback, language UI
 data/             Local storage, Firebase, security rules
-assets/           Icons and locally hosted Lora fonts
+assets/           Icons and locally hosted fonts
 tests/            Logic and simulated interaction tests
 manifest.webmanifest
 sw.js             PWA cache
@@ -64,6 +66,7 @@ node tests/local.test.cjs
 node tests/auth-gate.test.cjs
 node tests/playback.test.cjs
 node tests/ui-flow.test.cjs
+node tests/i18n.test.cjs
 ```
 
 For updates, replace the project files without changing the Firebase project or site URL. Existing cloud notes and counters remain intact.

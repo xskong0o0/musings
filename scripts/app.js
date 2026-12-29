@@ -2,6 +2,9 @@
 'use strict';
 const C=window.MusingsCore,$=id=>document.getElementById(id);
 const NS='musings.v1';
+const I=window.MusingsI18n;
+const language=I.create({doc:document,storage:()=>localStorage,key:NS+'.cn'});
+const ui=(target,text,cn)=>I.setText(typeof target==='string'?$(target):target,text,cn);
 const STORE=NS+'.notebook';
 const now=()=>new Date().toISOString();
 const uuid=()=>globalThis.crypto?.randomUUID?.()||('n'+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2));
@@ -27,18 +30,18 @@ const remove=(id,rev)=>user?cloud.remove(user.uid,id,rev):local.change(id,n=>{if
 // Status and account feedback
 function message(text,error=false){
  const target=$('player').open?$('player-notice'):$('detail').open?$('detail-message'):$('message');
- if(!text){for(const id of ['message','detail-message','player-notice']){$(id).textContent='';$(id).hidden=true}}
- else{target.textContent=text;target.hidden=false;target.classList.toggle('error',error)}
+ if(!text){for(const id of ['message','detail-message','player-notice']){ui(id,'');$(id).hidden=true}}
+ else{ui(target,text);target.hidden=false;target.classList.toggle('error',error)}
 }
-function editorError(text){$('editor-error').textContent=text;$('editor-error').hidden=!text}
-function authError(text){$('auth-error').textContent=text;$('auth-error').hidden=!text}
-function status(){ $('sync-status').textContent=user&&authorized?(cache||!navigator.onLine?'Offline · drafts local':cloudReady?'Synced':'Connecting…'):localName(); }
-function settingsError(text){$('settings-error').textContent=text;$('settings-error').hidden=!text}
+function editorError(text){ui('editor-error',text);$('editor-error').hidden=!text}
+function authError(text){ui('auth-error',text);$('auth-error').hidden=!text}
+function status(){ui('sync-status',user&&authorized?(cache||!navigator.onLine?'Offline · drafts local':cloudReady?'Synced':'Connecting…'):localName());}
+function settingsError(text){ui('settings-error',text);$('settings-error').hidden=!text}
 function updateAccount(){
- $('account-status').textContent=user?'Signed in as '+user.email:'This notebook is stored on this device.';
- $('login-status').textContent=connectError
+ ui('account-status',user?'Signed in as '+user.email:'This notebook is stored on this device.');
+ ui('login-status',connectError
    ? (user?'Unable to access this notebook. Check your account and database permissions.':'Connection unavailable. Retry to sign in.')
-   : user?'Verifying notebook access…':cloud?'Sign in to your Musings account.':'Connecting securely…';
+   : user?'Verifying notebook access…':cloud?'Sign in to your Musings account.':'Connecting securely…');
  $('auth-box').hidden=!config||!cloud||!!user;
  $('sign-out').hidden=!user;
  $('login-sign-out').hidden=!user;
@@ -48,7 +51,7 @@ function applyCloudResult(n){if(!user||!authorized||!n)return;const i=notes.find
 
 // Notebook rendering
 function make(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
-function button(text,fn){const b=make('button','',text);b.type='button';b.addEventListener('click',fn);return b}
+function button(text,fn){const b=make('button','',text);I.mark(b,I.translation(text));b.type='button';b.addEventListener('click',fn);return b}
 function noteMeta(n){
  const p=make('span','meta');
  const time=make('span','time',C.timeCode(n.createdAt));
@@ -58,7 +61,7 @@ function noteMeta(n){
  return p;
 }
 function countLabel(label,value){
- const span=make('span','',label);
+ const span=make('span','',label);I.mark(span,I.translation(label));
  span.append(make('strong','',String(value)));
  return span;
 }
@@ -76,7 +79,7 @@ function noteRow(n){
 }
 function empty(text,detail,withNew=false){
  const e=make('div','empty');
- e.append(make('h2','',text),make('p','',detail));
+ e.append(ui(make('h2'),text));if(detail)e.append(ui(make('p'),detail));
  if(withNew){const b=button('New musing',()=>openEditor());b.className='primary';e.append(b)}
  return e;
 }
@@ -221,7 +224,7 @@ async function copy(text){
 }
 
 // Full-screen playback. Autoplay never increments the manual counters.
-function playerNotice(text){$('player-notice').textContent=text;$('player-notice').hidden=!text}
+function playerNotice(text){ui('player-notice',text);$('player-notice').hidden=!text}
 function setPlayerMenu(open){
  $('player-menu').hidden=!open;$('player-menu-btn').setAttribute('aria-expanded',String(open));
  if(!open){$('player-settings').hidden=true;$('player-settings-toggle').setAttribute('aria-expanded','false')}
@@ -238,8 +241,8 @@ function showPlayerNote(n){
  }
 }
 function playerState(state){
- $('player-toggle').textContent=state.playing?'Pause':'Resume';
- $('player-sound').textContent=state.prefs.sound?'Sound: on':'Sound: off';
+ ui('player-toggle',state.playing?'Pause':'Resume');
+ ui('player-sound',state.prefs.sound?'Sound: on':'Sound: off');
  $('player-order').value=state.prefs.order;
  $('player-interval').value=String(state.prefs.interval);
  $('player-rate').value=String(state.prefs.rate);
@@ -295,21 +298,21 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 
 // Editor and device-local drafts
 function draftKey(id){return NS+'.draft.'+(user?user.uid:'local')+'.'+(id||'new')}
-function saveDraft(){if(!editor)return;try{localStorage.setItem(editor.key,JSON.stringify({...editor,body:$('body').value}));$('draft-status').textContent='Draft saved on this device'}catch{$('draft-status').textContent='Draft could not be stored — keep this window open.'}}
+function saveDraft(){if(!editor)return;try{localStorage.setItem(editor.key,JSON.stringify({...editor,body:$('body').value}));ui('draft-status','Draft saved on this device')}catch{ui('draft-status','Draft could not be stored — keep this window open.')}}
 function openEditor(id=null,returnTo=null){
  if(!canUseNotebook()||busy||actionBusy)return;const n=id?notes.find(x=>x.id===id):null;if(id&&!n)return;
  const key=draftKey(id);let saved=null;try{saved=storageRead(key,null)}catch{}
  const captured=new Date();
  const current=n?{id:n.id,date:n.date,revision:n.revision,body:n.body,createdAt:n.createdAt}:{id:uuid(),date:C.dateKey(captured),revision:0,body:'',createdAt:C.localTimestamp(captured)};
- if(saved&&saved.revision!==current.revision&&id){if(confirm('An older unsaved draft exists. Restore its text over the latest version for manual reconciliation? Cancel to open the current version.'))current.body=saved.body;}
+ if(saved&&saved.revision!==current.revision&&id){if(confirm(language.prompt('An older unsaved draft exists. Restore its text over the latest version for manual reconciliation? Cancel to open the current version.')))current.body=saved.body;}
  else if(saved){Object.assign(current,saved);if(!id&&!saved.body?.trim()){current.date=C.dateKey(captured);current.createdAt=C.localTimestamp(captured)}}
  returnDetail=returnTo;
  if($('detail').open)closeDetail();
  editor={...current,key,isNew:!id};
- $('editor-heading').textContent=id?'Edit musing':'New musing';
- $('editor-meta').textContent=C.dateCode(editor.date)+' · '+C.timeCode(editor.createdAt)+' · '+(n?C.num(n.seq):'Number assigned on save');
+ ui('editor-heading',id?'Edit musing':'New musing');
+ ui('editor-meta',C.dateCode(editor.date)+' · '+C.timeCode(editor.createdAt)+' · '+(n?C.num(n.seq):'Number assigned on save'));
  $('body').value=editor.body;
- $('draft-status').textContent='Draft saved on this device';editorError('');
+ ui('draft-status','Draft saved on this device');editorError('');
  $('editor').showModal();$('body').focus();
 }
 function closeEditor(){
@@ -325,7 +328,7 @@ $('editor-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!canUseNotebook()||!editor||busy)return;
  const body=$('body').value.trim();if(!body){editorError('Write a thought before saving.');return}
  const request=editor,account=user?.uid;
- busy=true;$('save-btn').disabled=true;$('save-btn').textContent='Saving…';editorError('');saveDraft();
+ busy=true;$('save-btn').disabled=true;ui('save-btn','Saving…');editorError('');saveDraft();
  try{
    const n=request.isNew?await create({id:request.id,date:request.date,body,now:request.createdAt}):await edit(request.id,body,request.revision);
    if(editor!==request||user?.uid!==account||!canUseNotebook())return;
@@ -336,7 +339,7 @@ $('editor-form').addEventListener('submit',async e=>{
    if(destination){openDetail(n.id,destination.review);render();message('Saved.')}
    else{$('search').value='';$('sort').value='recent';render();message('Saved.');window.scrollTo({top:0,behavior:'smooth'})}
  }catch(e){if(editor===request){editorError((e.message||String(e))+' Your draft remains on this device.');saveDraft()}}
- finally{busy=false;$('save-btn').disabled=false;$('save-btn').textContent='Save';detailButtons()}
+ finally{busy=false;$('save-btn').disabled=false;ui('save-btn','Save');detailButtons()}
 });
 
 // Navigation and keyboard shortcuts
@@ -360,7 +363,7 @@ $('export-md').onclick=()=>fileDownload('Musings_'+C.dateCode(C.dateKey())+'.md'
 $('import-json-btn').onclick=()=> $('import-json').click();
 $('import-json').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;try{
  const data=JSON.parse(await file.text());if(data.format!=='musings-v1'||!Array.isArray(data.notes)||!data.notes.every(C.validNote))throw Error('Invalid Musings backup.');
- if(!confirm('Import '+data.notes.length+' musings into this '+(user?'synced':'local')+' notebook? Existing IDs will be skipped.'))return;
+ if(!confirm(language.prompt('Import '+data.notes.length+' musings into this '+(user?'synced':'local')+' notebook? Existing IDs will be skipped.')))return;
  $('settings').close();await tracked(async()=>{let imported=0;let known=new Set(notes.map(n=>n.id));for(const n of C.sortNotes(data.notes,'oldest')){if(known.has(n.id))continue;const stored=await create({id:n.id,date:n.date,body:n.body,now:n.createdAt,imported:n});known.add(n.id);imported++;applyCloudResult(stored)}message('Imported '+imported+' musings. Existing IDs were skipped.');render()})
  }catch(err){settingsError(err.message||String(err))}};
 
