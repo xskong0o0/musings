@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fcfbf8"><meta name="description" content="A quiet notebook for thoughts worth revisiting and applying.">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="A quiet notebook for thoughts worth revisiting and applying.">
 <title>Musings</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./assets/icon-192.png">
 <link rel="stylesheet" href="./styles/style.css">
-<script defer src="./data/config.js"></script><script defer src="./scripts/core.js"></script><script defer src="./data/local.js"></script><script defer src="./scripts/app.js"></script>
+<script defer src="./data/config.js"></script><script defer src="./scripts/core.js"></script><script defer src="./data/local.js"></script><script defer src="./scripts/playback.js"></script><script defer src="./scripts/app.js"></script>
 </head>
 <body>
 <header class="top">
@@ -35,27 +35,84 @@
 </main>
 <main id="notebook-main" hidden>
   <div class="intro">
-    <div class="subline">A notebook for thoughts worth keeping.</div>
     <div class="totals" aria-label="Notebook totals"><span><strong id="total-notes">0</strong> musings</span><span><strong id="total-revisit">0</strong> revisits</span><span><strong id="total-apply">0</strong> applications</span></div>
   </div>
   <nav class="tabs" aria-label="Notebook views">
-    <div class="tablinks"><button id="notes-tab" class="tab active" aria-pressed="true">Notebook</button><button id="review-tab" class="tab" aria-pressed="false">Revisit</button></div>
+    <div class="tablinks"><button id="notes-tab" class="tab active" aria-current="page">Notebook</button><button id="review-tab" class="tab" title="Revisit a musing">Revisit</button><button id="play-btn" class="tab" title="Play musings">Play</button></div>
     <button class="primary" id="new-btn"><span aria-hidden="true">+</span> New musing</button>
   </nav>
   <div id="message" class="message" role="status" hidden></div>
   <section id="notes-view" aria-label="Notebook">
-    <div class="searchbar"><label class="sr-only" for="search">Search musings</label><input id="search" type="search" placeholder="Search thoughts, dates, numbers…" autocomplete="off"><select id="sort" aria-label="Sort notes"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="least">Least revisited</option><option value="applied">Most applied</option></select></div>
+    <div class="searchbar"><label class="sr-only" for="search">Search musings</label><input id="search" type="search" placeholder="Search musings…" autocomplete="off"><select id="sort" aria-label="Sort notes"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="least">Least revisited</option><option value="applied">Most applied</option></select></div>
     <div id="notes" class="notes"></div>
   </section>
-  <section id="review-view" aria-label="Revisit" hidden>
-    <div class="review-toolbar"><button class="plain" id="back-btn">← Notebook</button><button class="plain" id="next-btn">Another musing →</button></div>
-    <div id="review-content"></div>
-  </section>
-  <footer><span>Capture · Revisit · Apply</span><button class="text-btn" id="export-md">Export Markdown</button></footer>
+  
 </main>
-<dialog id="editor">
+<dialog id="detail" class="detail-dialog" aria-label="Musing">
+  <header class="detail-header">
+    <div id="detail-meta" class="detail-meta"></div>
+    <div class="detail-tools">
+      <div id="detail-menu-wrap" class="menu-wrap">
+        <button id="detail-menu-btn" class="icon-btn more-btn" aria-label="More actions" aria-expanded="false" aria-controls="detail-menu">···</button>
+        <div id="detail-menu" class="action-menu" hidden>
+          <button id="detail-edit" type="button">Edit</button>
+          <button id="detail-delete" class="danger" type="button">Delete</button>
+        </div>
+      </div>
+      <button id="detail-close" class="icon-btn close-btn" aria-label="Close musing">×</button>
+    </div>
+  </header>
+  <div id="detail-body" class="detail-body"></div>
+  <div id="detail-confirm" class="delete-confirm" hidden>
+    <span>Delete this musing? This cannot be undone.</span>
+    <div><button id="detail-cancel-delete" class="plain" type="button">Cancel</button><button id="detail-confirm-delete" class="danger-btn" type="button">Delete</button></div>
+  </div>
+  <footer class="detail-footer">
+    <div class="detail-counters">
+      <button id="detail-revisit" class="counter-btn" type="button" aria-label="Record a revisit"><span>Revisit</span><strong id="detail-revisit-count">0</strong></button>
+      <button id="detail-apply" class="counter-btn" type="button" aria-label="Record an application"><span>Apply</span><strong id="detail-apply-count">0</strong></button>
+    </div>
+    <div class="detail-secondary">
+      <button id="detail-copy" class="plain" type="button">Copy</button>
+      <button id="detail-next" class="plain" type="button" hidden>Next →</button>
+    </div>
+    <p id="detail-message" class="detail-message" role="status" hidden></p>
+  </footer>
+</dialog>
+<dialog id="player" class="player-dialog" aria-label="Full-screen playback">
+  <header class="player-header">
+    <div id="player-meta" class="detail-meta"></div>
+    <div class="detail-tools">
+      <div id="player-menu-wrap" class="menu-wrap">
+        <button id="player-menu-btn" class="icon-btn more-btn" aria-label="Playback options" aria-expanded="false" aria-controls="player-menu">···</button>
+        <div id="player-menu" class="action-menu player-menu" hidden>
+          <button id="player-toggle" type="button">Pause</button>
+          <button id="player-next" type="button">Next musing</button>
+          <button id="player-sound" type="button">Sound: off</button>
+          <button id="player-revisit" type="button">Mark revisited</button>
+          <button id="player-apply" type="button">Mark applied</button>
+          <button id="player-settings-toggle" type="button" aria-expanded="false">Playback settings</button>
+          <div id="player-settings" class="player-settings" hidden>
+            <label for="player-order">Order</label>
+            <select id="player-order"><option value="random">Random</option><option value="recent">Newest first</option><option value="oldest">Oldest first</option></select>
+            <label for="player-interval">Seconds per card</label>
+            <select id="player-interval"><option value="5">5</option><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="60">60</option></select>
+            <label for="player-rate">Voice speed</label>
+            <select id="player-rate"><option value="0.8">0.8×</option><option value="1">1×</option><option value="1.2">1.2×</option><option value="1.5">1.5×</option></select>
+            <label for="player-language">Voice language</label>
+            <select id="player-language"><option value="auto">Auto</option><option value="en">English</option><option value="zh">中文</option></select>
+          </div>
+        </div>
+      </div>
+      <button id="player-close" class="icon-btn close-btn" aria-label="Exit playback">×</button>
+    </div>
+  </header>
+  <div class="player-reading"><div id="player-body" class="player-body"></div></div>
+  <div id="player-notice" class="player-notice" role="status" hidden></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-heading">
   <form id="editor-form">
-    <div class="modal-head"><h2 id="editor-heading">New musing</h2><button class="plain" type="button" id="close-editor" aria-label="Close editor">Close</button></div>
+    <div class="modal-head"><h2 id="editor-heading">New musing</h2><button class="icon-btn close-btn" type="button" id="close-editor" aria-label="Close editor">×</button></div>
     <div class="meta editor-meta" id="editor-meta"></div>
     <label class="sr-only" for="body">Your musing</label>
     <textarea id="body" placeholder="What is worth remembering?" maxlength="50000" required></textarea>
@@ -64,9 +121,9 @@
   </form>
 </dialog>
 <dialog id="settings">
-  <div class="modal-head"><h2>Settings</h2><button class="plain" id="close-settings">Close</button></div>
+  <div class="modal-head"><h2>Settings</h2><button class="icon-btn close-btn" id="close-settings" aria-label="Close settings">×</button></div>
   <section class="setting"><h3>Sync</h3><div id="account-status">Local storage is active.</div><div class="settings-actions"><button id="sign-out" class="plain" hidden>Sign out</button></div><p id="settings-error" class="error" role="alert" hidden></p></section>
-  <section class="setting"><h3>Backup</h3><p>Keep an independent copy of your notebook. Imports retain dates and counts; numbering is assigned safely for new entries.</p><div class="settings-actions"><button id="export-json" class="plain">Export JSON</button><button id="import-json-btn" class="plain">Import JSON</button><input id="import-json" type="file" accept=".json,application/json" hidden></div></section>
+  <section class="setting"><h3>Backup</h3><p>Keep an independent copy of your notebook. Imports retain dates and counts; numbering is assigned safely for new entries.</p><div class="settings-actions"><button id="export-json" class="plain">Export JSON</button><button id="export-md" class="plain">Export Markdown</button><button id="import-json-btn" class="plain">Import JSON</button><input id="import-json" type="file" accept=".json,application/json" hidden></div></section>
   <section class="setting"><h3>Numbering</h3><p>YYMMDD · 0001–9999, restarting each day. Edits and deletions never renumber existing musings.</p></section>
   <section class="setting"><h3>Install</h3><p>On iPhone or iPad, use Safari → Share → Add to Home Screen. On desktop, look for the browser's Install app option. Sign in with the same account on every device.</p></section>
 </dialog>

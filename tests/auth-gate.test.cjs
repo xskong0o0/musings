@@ -10,8 +10,9 @@ const root = path.join(__dirname, '..');
 const elements = new Map(), storage = new Map();
 const newElement = () => ({
   value: '', textContent: '', hidden: false, open: false, children: [],
-  style: {}, dataset: {}, classList: { toggle() {} },
-  addEventListener() {}, setAttribute() {},
+  style: {}, dataset: {}, parentElement:{scrollTop:0}, classList: { toggle() {} }, events:{},
+  addEventListener(name,fn){this.events[name]=fn}, setAttribute() {},
+  showModal(){this.open=true}, focus(){},
   append(...items) { this.children.push(...items); },
   replaceChildren(...items) { this.children = items; },
   close() { this.open = false; }
@@ -33,7 +34,7 @@ const fakeFirebase = {
 const sandbox = {
   document, navigator: { onLine: true }, console, location: { protocol: 'file:' },
   localStorage: { getItem: k => storage.get(k) ?? null, setItem: (k,v) => storage.set(k,v) },
-  addEventListener() {}, __fakeFirebase: fakeFirebase
+  addEventListener() {}, setTimeout:()=>1,clearTimeout(){}, __fakeFirebase: fakeFirebase
 };
 sandbox.window = sandbox;
 const context = vm.createContext(sandbox);
@@ -44,6 +45,7 @@ const $ = id => document.getElementById(id);
   run('data/config.js');
   run('scripts/core.js');
   run('data/local.js');
+  run('scripts/playback.js');
   const localNote = sandbox.MusingsCore.newNote({id:'local',date:'2026-12-29',seq:1,body:'local private test',now:'now'});
   storage.set('musings.v1.notebook',JSON.stringify({notes:[localNote],days:{'2026-12-29':1}}));
   run('scripts/app.js',read('scripts/app.js').replace("await import('../data/firebase.js')","await Promise.resolve(window.__fakeFirebase)"));
@@ -60,7 +62,11 @@ const $ = id => document.getElementById(id);
   watchCallback([note],false);
   assert.equal($('notebook-main').hidden,false,'server-confirmed snapshot unlocks');
   assert.equal($('total-notes').textContent,1);
+  const row=$('notes').children[0].children[0];row.events.click();
+  assert($('detail').open);assert.equal($('detail-body').textContent,note.body);
+  $('detail-close').onclick();$('play-btn').onclick();assert($('player').open);
   authChanged(null);
+  assert(!$('player').open);assert.equal($('player-body').textContent,'');assert.equal($('detail-body').textContent,'');
   assert.equal($('notebook-main').hidden,true);
   assert.equal($('notes').children.length,0);
   authChanged({uid:'other',email:'other@example.invalid'});

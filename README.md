@@ -11,13 +11,15 @@ Capture · Revisit · Apply
 ### 如何使用
 
 - New musing：随手写下想法。Ctrl/⌘ + Enter 保存；非输入状态按 N 新建。
-- 自动编号：本地日期 YYMMDD、每日四位编号 0001–9999；修改或删除不重排。保存才分配编号（云端使用事务）。
-- Notebook：按日期和编号浏览；支持搜索中英文、日期及四位编号。
-- Revisit：主动点某一条笔记的 Revisit，或者打开 Revisit 页签 / Another musing。每次主动回看加 1；普通列表浏览、搜索、编辑不计数。优先带回较少、较久没有回看的记录。不自动提醒。
-- Apply：实际用到该条想法之后，手动点击 Apply +1。复制不会自动增加计数。
-- Copy：复制原文，用于写作、工作、学习。
+- 自动编号：本地日期 YYMMDD、每日四位编号 0001–9999；修改或删除不重排。保存才分配编号（云端使用事务）。日期下方显示 HHMMSS 六位创建时间；新记录使用原始本地时间（带时区偏移），跨设备显示一致。此前保存的 UTC 时间按原有记录显示，不重写历史数据。
+- Notebook：按日期和编号浏览；支持搜索中英文、日期、六位创建时间及四位编号。
+- 点击任一笔记打开阅读卡片。卡片右上角三点菜单包含 Edit / Delete；删除需要二次确认。
+- Revisit：卡片底部主动点击 Revisit，或者首页 Revisit 自动选取一条笔记（主动触发记一次）；回看卡片内 Next 选下一条。普通打开卡片、搜索、编辑都不计数。
+- Apply：实际用到该条想法之后，在卡片底部手动点击 Apply +1。复制不会自动增加计数。
+- Play：首页一键打开全屏轮播。默认随机、不重复直到一轮播完，每张卡片默认停留 15 秒。右上角三点菜单包含暂停、下一条、声音开关、手动标记及设置；可调整顺序、时长、语言和语速。自动轮播不会增加计数。
+- Copy：卡片底部复制原文，用于写作、工作、学习。
 - Edit / Delete：保留原始编号；删除须确认。
-- Export Markdown / Settings → Export JSON：备份；JSON 可导入。导入以内部 ID 去重、跳过已有条目，保留原始日期、文本和计数；新增条目的序号会按目标笔记本当天的编号重新分配，不保证与源编号相同。
+- Settings → Export Markdown / Export JSON：备份；JSON 可导入。导入以内部 ID 去重、跳过已有条目，保留原始日期、文本和计数；新增条目的序号会按目标笔记本当天的编号重新分配，不保证与源编号相同。
 
 ## 已连接 Firebase：上线步骤
 
@@ -30,6 +32,12 @@ Capture · Revisit · Apply
 5. GitHub 仓库 → Settings → Pages → Deploy from a branch → main / (root)，保存。
 6. 打开 `https://xskong0o0.github.io/musings/`（发布后可访问）。输入已在 Firebase Console 创建的邮箱和密码登录。不提供公众注册入口；后端真正的访问限制来自 Firestore 私人规则。
 7. 在手机、平板、电脑使用相同账户登录。先写一条测试笔记，观察其它端同步；再测试编辑、Revisit、Apply、退出及无登录访问。
+
+### 全屏播放与朗读
+- 声音默认关闭；手动打开后，用设备浏览器的 Web Speech API 朗读，而非把笔记上传到额外的在线 TTS 服务。仅选择明确标记为本地的设备语音；没有匹配的本地语音时会静音并提示。
+- 开启朗读时，会尽量在读完内容且达到设定的最短停留时间后切换。打开设置菜单时暂停，关闭菜单后继续。
+- 移动端浏览器可能不支持原生全屏或锁屏/后台连续朗读，页面会回退到铺满视口的全屏界面。
+- 播放设置保存在当前设备，笔记正文和手动计数仍通过原来的 Firebase 同步。
 
 ### 隐私
 - 正式页面在获得 Firebase 的服务器授权前仅显示登录界面，不加载或显示本地旧笔记及云端缓存内容。
@@ -60,20 +68,21 @@ Musings/
 │   └── style.css          全局视觉样式
 ├── scripts/
 │   ├── app.js             页面渲染、事件、编辑器和业务流程
-│   └── core.js            日期编号、计数、排序与搜索
+│   ├── core.js            日期编号、计数、排序与搜索
+│   └── playback.js        随机播放、定时和本地朗读
 ├── data/
 │   ├── local.js           本地笔记读写
 │   ├── firebase.js        云端认证与实时同步
 │   ├── config.js          Firebase 项目配置
 │   └── firestore.rules    云端访问权限（必须发布到 Firebase）
-├── assets/                应用图标
+├── assets/                应用图标与本地 Lora 字体（OFL 许可）
 ├── tests/                 核心逻辑及本地数据测试
 ├── manifest.webmanifest   PWA 安装清单
 ├── sw.js                 Service Worker（根目录保证应用作用域）
 └── README.md
 ```
 
-无需 npm、打包工具或前端框架。运行 `node tests/core.test.cjs`、`node tests/local.test.cjs` 和 `node tests/auth-gate.test.cjs` 测试。
+无需 npm、打包工具或前端框架。运行 `node tests/core.test.cjs`、`node tests/local.test.cjs` 、`node tests/auth-gate.test.cjs`、`node tests/playback.test.cjs` 和 `node tests/ui-flow.test.cjs` 测试。
 
 ### 从平铺版升级
 

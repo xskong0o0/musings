@@ -1,5 +1,5 @@
-const CACHE='musings-shell-v3';
-const FILES=['./','./index.html','./styles/style.css','./scripts/core.js','./scripts/app.js','./data/config.js','./data/local.js','./data/firebase.js','./manifest.webmanifest','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png'];
+const CACHE='musings-shell-v6';
+const FILES=['./','./index.html','./styles/style.css','./scripts/core.js','./scripts/app.js','./scripts/playback.js','./data/config.js','./data/local.js','./data/firebase.js','./manifest.webmanifest','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/fonts/Lora_400Regular.ttf','./assets/fonts/Lora_700Bold.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('musings-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
